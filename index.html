@@ -3,80 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fff8ec">
+<meta name="theme-color" content="#faf5ef">
 <title>Lumi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#2b2118; --paper:#fff8ec; --sun:#ffc94a; --pink:#ff8fa3; }
+  /* palette sampled from the hand-drawn Lumi */
+  :root { --ink:#13203a; --paper:#faf5ef; --body:#f3e8e2; --face:#e0e1e8; --blush:#d9607a; --glow:#f6e39a; }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100dvh; background:var(--paper); color:var(--ink);
-    font:18px/1.4 "Comic Sans MS","Chalkboard SE","Segoe Print",system-ui,sans-serif;
-    display:flex; justify-content:center; }
-  main { width:100%; max-width:420px; padding:24px 16px 40px; text-align:center; }
+  body { margin:0; min-height:100dvh; color:var(--ink); background:var(--paper);
+    background-image:radial-gradient(rgba(19,32,58,.05) 1px, transparent 1.4px); background-size:7px 7px;
+    font:21px/1.35 "Patrick Hand","Segoe Print","Comic Sans MS",cursive; display:flex; justify-content:center; }
+  main { width:100%; max-width:420px; padding:20px 16px 40px; text-align:center; }
   section { display:none; } section.on { display:block; }
-  h1 { font-size:28px; margin:8px 0; } p { margin:8px 0 16px; }
-  .lumi { width:150px; height:150px; margin:8px auto; display:block; }
-  .lumi.bob { animation:bob 2.4s ease-in-out infinite; }
-  @keyframes bob { 50% { transform:translateY(-8px) rotate(-2deg); } }
-  @media (prefers-reduced-motion:reduce) { .lumi.bob { animation:none; } }
-  input { width:100%; font:inherit; padding:14px; border:3px solid var(--ink); border-radius:14px 18px 12px 16px; background:#fff; }
-  button, a.btn { display:block; width:100%; margin:12px 0; padding:14px; font:inherit; font-weight:bold; color:var(--ink);
-    background:var(--sun); border:3px solid var(--ink); border-radius:16px 12px 18px 14px; box-shadow:3px 4px 0 var(--ink);
-    text-decoration:none; cursor:pointer; min-height:48px; }
-  button.alt, a.alt { background:#fff; } a.pink { background:var(--pink); }
+  h1 { font-size:34px; line-height:1.1; margin:6px 0; font-weight:normal; }
+  p { margin:6px 0 14px; }
+
+  .lumi { position:relative; width:170px; margin:0 auto; }
+  .lumi img { width:100%; display:block; }
+  .lumi.bob { animation:bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-6px) rotate(-1.5deg); } }
+  /* the belly ring is Lumi's light: it glows while you focus */
+  .ring { position:absolute; left:50%; top:70.3%; width:26%; aspect-ratio:1; transform:translate(-50%,-50%);
+    border-radius:50%; transition:box-shadow .6s, background .6s; }
+  .focus .ring { animation:glow 2.6s ease-in-out infinite; }
+  .done .ring { background:rgba(246,227,154,.55); box-shadow:0 0 18px 8px var(--glow); }
+  @keyframes glow { 0%,100% { box-shadow:0 0 6px 2px var(--glow); } 50% { box-shadow:0 0 22px 10px var(--glow); background:rgba(246,227,154,.35); } }
+  @media (prefers-reduced-motion:reduce) { .lumi.bob, .focus .ring { animation:none; } .focus .ring { box-shadow:0 0 14px 6px var(--glow); } }
+
+  /* sketchy borders: uneven radii + a second offset stroke */
+  .sk { border:2.5px solid var(--ink); border-radius:255px 15px 225px 15px / 15px 225px 15px 255px; }
+  input { width:100%; font:inherit; padding:12px 16px; background:#fff; color:var(--ink); }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline:3px dashed var(--blush); outline-offset:3px; }
+  button, a.btn { display:block; width:100%; margin:12px 0; padding:12px; font:inherit; font-size:23px; color:var(--ink);
+    background:var(--body); text-decoration:none; cursor:pointer; min-height:52px; box-shadow:3px 4px 0 var(--ink); }
   button:active, a.btn:active { transform:translate(2px,3px); box-shadow:1px 1px 0 var(--ink); }
-  .row { display:flex; gap:10px; } .row button { flex:1; }
+  .main-btn { background:var(--glow); }
+  a.pink { background:var(--blush); color:#fff; }
+  .row { display:flex; gap:10px; } .row button { flex:1; font-size:20px; background:#fff; }
   .row button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
-  .timer { font-size:64px; font-weight:bold; margin:8px 0; font-variant-numeric:tabular-nums; }
-  .note { font-size:14px; border:2px dashed var(--ink); border-radius:12px; padding:8px; margin:12px 0; }
-  .tag { font-size:13px; opacity:.7; }
+  .timer { font-size:76px; margin:0; font-variant-numeric:tabular-nums; }
+  .note { font-size:17px; padding:8px 12px; margin:14px 0; background:var(--face); }
+  .scribble { display:block; margin:-4px auto 8px; width:140px; height:10px; }
 </style>
 </head>
 <body>
 <main>
-  <!-- placeholder character: replace with the friend's original Lumi drawing -->
-  <svg class="lumi bob" viewBox="0 0 120 120" role="img" aria-label="Lumi, a little round companion">
-    <path d="M60 12c26 1 46 20 45 48s-20 47-46 46S13 86 14 58 34 11 60 12z" fill="#ffc94a" stroke="#2b2118" stroke-width="4" stroke-linejoin="round"/>
-    <circle cx="45" cy="55" r="5" fill="#2b2118"/><circle cx="76" cy="54" r="5" fill="#2b2118"/>
-    <path id="mouth" d="M48 74q12 10 25 0" fill="none" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="36" cy="68" rx="6" ry="4" fill="#ff8fa3"/><ellipse cx="85" cy="67" rx="6" ry="4" fill="#ff8fa3"/>
-  </svg>
-  <div class="tag">placeholder Lumi · real art coming</div>
+  <div class="lumi bob" id="lumi">
+    <img src="img/lumi.png" alt="Lumi, a little round companion with a glowing ring on its tummy">
+    <div class="ring" aria-hidden="true"></div>
+  </div>
 
   <section id="s-hello" class="on">
     <h1 id="hello">Hey, I'm Lumi.</h1>
+    <svg class="scribble" viewBox="0 0 140 10" aria-hidden="true"><path d="M2 6c20-5 40 3 62-1s46-4 74 0" fill="none" stroke="#d9607a" stroke-width="3" stroke-linecap="round"/></svg>
     <p>What's one thing you want to get done right now?</p>
-    <input id="task" maxlength="80" placeholder="e.g. read chapter 3" aria-label="Your one thing">
+    <input class="sk" id="task" maxlength="80" placeholder="e.g. read chapter 3" aria-label="Your one thing">
     <p>How long?</p>
     <div class="row" role="group" aria-label="Duration">
-      <button class="alt" data-min="15" aria-pressed="false">15 min</button>
-      <button class="alt" data-min="25" aria-pressed="true">25 min</button>
-      <button class="alt" data-min="45" aria-pressed="false">45 min</button>
+      <button class="sk" data-min="15" aria-pressed="false">15 min</button>
+      <button class="sk" data-min="25" aria-pressed="true">25 min</button>
+      <button class="sk" data-min="45" aria-pressed="false">45 min</button>
     </div>
-    <button id="go">Let's do it together</button>
+    <button class="sk main-btn" id="go">Let's do it together</button>
   </section>
 
   <section id="s-plan">
     <h1>Here's the plan</h1>
     <p id="plan"></p>
-    <button class="alt" id="ics">📅 Put it in my calendar</button>
-    <button id="start">Start now</button>
+    <button class="sk" id="ics">📅 Put it in my calendar</button>
+    <button class="sk main-btn" id="start">Start now</button>
   </section>
 
   <section id="s-focus">
     <h1 id="ftask"></h1>
-    <div class="timer" id="clock" aria-live="off">25:00</div>
-    <p>I'm right here. Put the phone face down. 🌱</p>
-    <div class="note"><b>Web demo:</b> this page can't lock your other apps. The physical Lumi does that.</div>
-    <button class="alt" id="stop">I'm done early</button>
+    <div class="timer" id="clock">25:00</div>
+    <p>My light's on. Put the phone face down, I've got you.</p>
+    <div class="note sk"><b>Web demo:</b> this page can't lock your other apps. The real Lumi does that.</div>
+    <button class="sk" id="stop">I'm done early</button>
   </section>
 
   <section id="s-done">
-    <h1>You did it! 🎉</h1>
+    <h1>You did it!</h1>
     <p id="impact"></p>
     <p>Want the real Lumi? It sits on your desk and actually locks the apps that pull you away.</p>
-    <a class="btn pink" id="ks" href="https://get-lumi.com/?utm_source=luma" target="_blank" rel="noopener">Get Lumi before Kickstarter</a>
-    <a class="btn alt" href="https://instagram.com/lumidevice" target="_blank" rel="noopener">Follow @lumidevice</a>
-    <button class="alt" id="again">One more thing</button>
+    <a class="btn sk pink" href="https://get-lumi.com/?utm_source=luma" target="_blank" rel="noopener">Get Lumi before Kickstarter</a>
+    <a class="btn sk" href="https://instagram.com/lumidevice" target="_blank" rel="noopener">Follow @lumidevice</a>
+    <button class="sk" id="again">One more thing</button>
   </section>
 </main>
 <script>
@@ -89,8 +103,13 @@ const loc = new URLSearchParams(location.search).get('loc') || store.get('loc');
 if (loc) { store.set('loc', loc); $('hello').textContent = `Hey, I'm Lumi. Nice spot, ${loc.replace(/[-_]/g, ' ')}!`; }
 
 let mins = 25, timer;
-const show = id => { document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); };
+const show = id => {
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id));
+  $('lumi').className = 'lumi bob ' + ({ 's-focus': 'focus', 's-done': 'done' }[id] || '');
+  window.scrollTo(0, 0);
+};
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+const plural = n => `${n} minute${n === 1 ? '' : 's'}`;
 
 document.querySelectorAll('[data-min]').forEach(b => b.onclick = () => {
   mins = +b.dataset.min;
@@ -128,7 +147,7 @@ function finish() {
   if (!s) return;
   const done = Math.max(1, Math.round((Math.min(Date.now(), s.end) - s.start) / 60000));
   const total = (store.get('total') || 0) + done; store.set('total', total); store.set('session', null);
-  $('impact').textContent = `${done} minute${done > 1 ? 's' : ''} protected for “${s.task}”. ${total} minute${total > 1 ? 's' : ''} with Lumi so far.`;
+  $('impact').textContent = `${plural(done)} protected for “${s.task}”. ${plural(total)} with Lumi so far.`;
   show('s-done');
 }
 $('start').onclick = () => { const now = Date.now(); store.set('session', { task: store.get('task'), start: now, end: now + mins * 60000 }); run(); };
