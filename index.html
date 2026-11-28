@@ -128,7 +128,7 @@ function finish() {
   if (!s) return;
   const done = Math.max(1, Math.round((Math.min(Date.now(), s.end) - s.start) / 60000));
   const total = (store.get('total') || 0) + done; store.set('total', total); store.set('session', null);
-  $('impact').textContent = `${done} minute${done > 1 ? 's' : ''} protected for “${s.task}”. ${total} minutes with Lumi so far.`;
+  $('impact').textContent = `${done} minute${done > 1 ? 's' : ''} protected for “${s.task}”. ${total} minute${total > 1 ? 's' : ''} with Lumi so far.`;
   show('s-done');
 }
 $('start').onclick = () => { const now = Date.now(); store.set('session', { task: store.get('task'), start: now, end: now + mins * 60000 }); run(); };
