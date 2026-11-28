@@ -35,8 +35,9 @@
   ol.places { columns:2; column-gap:3em; }
   ol.places li { margin-bottom:.3em; break-inside:avoid; }
   .small { font-size:.8em; opacity:.75; margin-top:1em; }
-  #qr { background:#fff; padding:.6em; border:3px solid var(--ink); border-radius:.4em; width:max-content; }
-  #qr img, #qr canvas { width:min(18vw, 32vh) !important; height:auto !important; }
+  #qr { background:#fff; padding:.6em; border:3px solid var(--ink); border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;
+    width:max-content; justify-self:center; box-shadow:.15em .2em 0 var(--ink); transform:rotate(1.5deg); }
+  #qr img, #qr canvas { width:min(25vw, 44vh) !important; height:auto !important; display:block; }
   .slide.full { padding:0; }
   .slide.full video { border:none; border-radius:0; height:100%; object-fit:cover; }
   .vision { margin-top:.4em; }
