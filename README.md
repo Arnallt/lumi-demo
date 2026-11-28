@@ -1,54 +1,31 @@
-# Remotion video
+# Lumi
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+The little light that gets you off your phone. Built at the Lumi Marketing Hackathon, 28 Nov 2026.
 
-Welcome to your Remotion project!
+**The idea:** hand-drawn Lumi stickers (NFC + QR) in the places students already study. Tap one and, in 60 seconds, Lumi turns what you meant to do into a calendar block and a focus session, then hands you to [get-lumi.com](https://get-lumi.com/?utm_source=luma) and [@lumidevice](https://instagram.com/lumidevice).
 
-## Commands
+- **Try the app:** https://arnallt.github.io/lumi-demo/?loc=library
+- **Pitch deck:** https://arnallt.github.io/lumi-demo/deck/ (press `f` for fullscreen, arrows to move)
+- **Speaker script:** [lumi/SPEAKER_SCRIPT.md](lumi/SPEAKER_SCRIPT.md)
 
-**Install Dependencies**
+The web app can't lock other apps; the physical Lumi does that. The app says so on screen.
 
-```console
-npm i --loglevel=error
-```
+## What's where
 
-**Start Preview**
+| Folder | What |
+|---|---|
+| `docs/` | The phone web app (`index.html`) and the deck (`deck/`). GitHub Pages serves this folder. |
+| `src/`, `public/` | Remotion source for the deck's motion clips. |
+| `lumi/` | Brief, planning docs, speaker script and the original drawings (`lumi/assets/source/`). |
 
-```console
-npm run dev
-```
+Each sticker gets its own link, e.g. `?loc=library`, so Lumi greets people by place and we can compare spots.
 
-**Render video**
+## Edit the clips
 
 ```console
-npx remotion render
+npm i
+npm run dev                                                      # preview in Remotion Studio
+npx remotion render Lock docs/deck/media/lock.mp4 --codec h264   # clips: Hello, Words, Connect, Lock, Done
 ```
 
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Character and element artwork is hand-drawn by the team; please don't redraw it.
