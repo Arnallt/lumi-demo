@@ -37,6 +37,12 @@
   .small { font-size:.8em; opacity:.75; margin-top:1em; }
   #qr { background:#fff; padding:.6em; border:3px solid var(--ink); border-radius:.4em; width:max-content; }
   #qr img, #qr canvas { width:min(18vw, 32vh) !important; height:auto !important; }
+  .slide.full { padding:0; }
+  .slide.full video { border:none; border-radius:0; height:100%; object-fit:cover; }
+  .vision { margin-top:.4em; }
+  .vision .card { font-size:.8em; }
+  .vision ul { padding-left:1.1em; margin-top:.3em; }
+  .vision li { font-size:1em; margin-bottom:.2em; }
   .count { position:fixed; right:1em; bottom:.6em; color:#aab; font:14px system-ui; }
 </style>
 </head>
@@ -69,8 +75,12 @@
   </div>
 </section>
 
+<section class="slide full">
+  <video src="media/words.mp4" poster="media/words.jpg" muted playsinline></video>
+</section>
+
 <section class="slide">
-  <h2>The idea: <span class="u">Lumi lives where students already stop.</span></h2>
+  <h2>The idea:<span class="u">Lumi lives where students already stop.</span></h2>
   <p>Hand-drawn Lumi stickers in 10 campus spots. Tap the NFC tag or scan the QR code.</p>
   <div class="steps">
     <div class="card"><b>1. Tap</b>Lumi says hi, and knows which spot you're in.</div>
@@ -98,6 +108,19 @@
     <li>Bus stop by campus</li><li>Lecture theatre doors</li>
   </ol>
   <p class="small">Each sticker has its own link (?loc=library). We see which spots get scans, sessions and sign-ups. Proposed spots, not yet agreed with venues.</p>
+</section>
+
+<section class="slide">
+  <h2>Where this goes</h2>
+  <div class="steps vision">
+    <div class="card"><b>Today: the MVP</b>
+      <ul><li>A link for every campus spot</li><li>Lumi greets you by place</li><li>One task → a real calendar event</li><li>Focus session, Lumi's light on</li><li>Hands off to get-lumi.com</li></ul></div>
+    <div class="card"><b>Ideas we explored</b>
+      <ul><li>Screen-time draw: win chances for time <i>away</i></li><li>Campus-wide focus hour</li><li>Lumi study sessions in real rooms</li><li>Stickers + shareable session cards</li></ul></div>
+    <div class="card"><b>The vision</b>
+      <ul><li>Google Calendar, Tasks, Todoist</li><li>Plans your week around busy periods</li><li>A companion that remembers, with permission</li><li>Physical Lumi locks the apps</li><li>Buy once. No subscription.</li></ul></div>
+  </div>
+  <p class="small">How we planned it: product brief, campaign portfolio, MVP spec, creative direction and a 4-agent build team (app · connections · pitch · QA).</p>
 </section>
 
 <section class="slide">
