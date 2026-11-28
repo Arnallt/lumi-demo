@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumi Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root { --ink:#13203a; --paper:#faf5ef; --body:#f3e8e2; --face:#e0e1e8; --blush:#d9607a; --glow:#f6e39a; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; background:#1b2233; overflow:hidden; }
+  body { font-family:"Patrick Hand","Segoe Print",cursive; color:var(--ink); }
+  /* each slide is a 16:9 page scaled to fit the window */
+  .slide { position:absolute; inset:0; margin:auto; width:min(100vw, 177.78vh); height:min(56.25vw, 100vh);
+    background:var(--paper); background-image:radial-gradient(rgba(19,32,58,.06) 1px, transparent 1.4px); background-size:9px 9px;
+    font-size:min(2.4vw, 4.27vh); padding:5% 7%; display:none; flex-direction:column; justify-content:center; }
+  .slide.on { display:flex; }
+  h1 { font-size:3.2em; font-weight:normal; line-height:1.05; }
+  h2 { font-size:2.2em; font-weight:normal; line-height:1.1; margin-bottom:.4em; }
+  p, li { font-size:1.15em; line-height:1.35; }
+  .sub { font-size:1.4em; margin-top:.3em; }
+  .pink { color:var(--blush); }
+  .u { background:linear-gradient(transparent 62%, var(--glow) 62%, var(--glow) 90%, transparent 90%); }
+  video, .art { width:100%; display:block; border:3px solid var(--ink); border-radius:255px 15px 225px 15px / 15px 225px 15px 255px; }
+  .art { border:none; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:6%; align-items:center; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:4%; margin-top:1em; }
+  .card { background:#fff; border:3px solid var(--ink); border-radius:255px 15px 225px 15px / 15px 225px 15px 255px;
+    padding:.8em 1em; box-shadow:.15em .2em 0 var(--ink); }
+  .card b { display:block; font-size:1.5em; font-weight:normal; }
+  .card:nth-child(2) { transform:rotate(1deg); } .card:nth-child(3) { transform:rotate(-1.2deg); }
+  ol.places { columns:2; column-gap:3em; padding-left:1.2em; }
+  ol.places li { margin-bottom:.25em; }
+  .small { font-size:.8em; opacity:.75; margin-top:1em; }
+  #qr { background:#fff; padding:.6em; border:3px solid var(--ink); border-radius:.4em; width:max-content; }
+  #qr img, #qr canvas { width:min(18vw, 32vh) !important; height:auto !important; }
+  .slide.full { padding:0; }
+  .slide.full video { border:none; border-radius:0; height:100%; object-fit:cover; }
+  .vision { margin-top:.4em; }
+  .vision .card { font-size:.8em; }
+  .vision ul { padding-left:1.1em; margin-top:.3em; }
+  .vision li { font-size:1em; margin-bottom:.2em; }
+  .count { position:fixed; right:1em; bottom:.6em; color:#aab; font:14px system-ui; }
+</style>
+</head>
+<body>
+
+<section class="slide on">
+  <div class="cols">
+    <video src="media/hello.mp4" poster="media/hello.jpg" autoplay muted playsinline></video>
+    <div>
+      <h1>Lumi</h1>
+      <p class="sub">the little light that gets you <span class="u">off</span> your phone</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>9:40pm, library.</h2>
+  <p class="sub">You picked up your phone to check the reading list.</p>
+  <p class="sub">It's now 10:25. <span class="pink">The reading list is still unread.</span></p>
+  <p class="small">The plan was in one app. The distraction was in the next one.</p>
+</section>
+
+<section class="slide">
+  <div class="cols">
+    <div>
+      <h2>Your plans are scattered. Nobody's sitting next to you.</h2>
+      <p>Lumi <span class="u">connects</span> the thing you meant to do with the time to do it, and stays with you while you do it.</p>
+    </div>
+    <video src="media/connect.mp4" poster="media/connect.jpg" muted playsinline loop></video>
+  </div>
+</section>
+
+<section class="slide full">
+  <video src="media/words.mp4" poster="media/words.jpg" muted playsinline></video>
+</section>
+
+<section class="slide">
+  <h2>The idea:<span class="u">Lumi lives where students already stop.</span></h2>
+  <p>Hand-drawn Lumi stickers in 10 campus spots. Tap the NFC tag or scan the QR code.</p>
+  <div class="steps">
+    <div class="card"><b>1. Tap</b>Lumi says hi, and knows which spot you're in.</div>
+    <div class="card"><b>2. Plan</b>One thing, one time. It drops straight into your calendar.</div>
+    <div class="card"><b>3. Focus</b>Lumi's light glows while you work. Then: get the real one.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="cols">
+    <div>
+      <h2>Try it now</h2>
+      <p class="sub">Scan me. It's live.</p>
+      <p class="small">arnallt.github.io/lumi-demo<br>Web demo: it can't lock apps. The real Lumi does.</p>
+    </div>
+    <div id="qr"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The first 10 places</h2>
+  <ol class="places">
+    <li>Library silent floor</li><li>Library café queue</li><li>24-hour study room</li><li>Students' Union bar</li>
+    <li>Department common rooms</li><li>Canteen tables</li><li>Halls laundry rooms</li><li>Gym entrance</li>
+    <li>Bus stop by campus</li><li>Lecture theatre doors</li>
+  </ol>
+  <p class="small">Each sticker has its own link (?loc=library). We see which spots get scans, sessions and sign-ups. Proposed spots, not yet agreed with venues.</p>
+</section>
+
+<section class="slide">
+  <h2>Where this goes</h2>
+  <div class="steps vision">
+    <div class="card"><b>Today: the MVP</b>
+      <ul><li>A link for every campus spot</li><li>Lumi greets you by place</li><li>One task → a real calendar event</li><li>Focus session, Lumi's light on</li><li>Hands off to get-lumi.com</li></ul></div>
+    <div class="card"><b>Ideas we explored</b>
+      <ul><li>Screen-time draw: win chances for time <i>away</i></li><li>Campus-wide focus hour</li><li>Lumi study sessions in real rooms</li><li>Stickers + shareable session cards</li></ul></div>
+    <div class="card"><b>The vision</b>
+      <ul><li>Google Calendar, Tasks, Todoist</li><li>Plans your week around busy periods</li><li>A companion that remembers, with permission</li><li>Physical Lumi locks the apps</li><li>Buy once. No subscription.</li></ul></div>
+  </div>
+  <p class="small">How we planned it: product brief, campaign portfolio, MVP spec, creative direction and a 4-agent build team (app · connections · pitch · QA).</p>
+</section>
+
+<section class="slide">
+  <div class="cols">
+    <div>
+      <h2>Free to spread. <span class="pink">Zero ad spend.</span></h2>
+      <p>No paid ads, no paid creators. Just stickers, and a cute thing students want to tap.</p>
+      <p>Every finished session ends at <b>get-lumi.com</b> and <b>@lumidevice</b>, before Kickstarter on 14 Dec.</p>
+    </div>
+    <img class="art" src="../img/lumi.png" alt="Lumi">
+  </div>
+</section>
+
+<section class="slide">
+  <div class="cols">
+    <img class="art" src="../img/lumi.png" alt="Lumi" style="width:70%;margin:auto">
+    <div>
+      <h1>Tap. Plan. <span class="u">Put it down.</span></h1>
+      <p class="sub">Follow <b>@lumidevice</b><br>get-lumi.com</p>
+    </div>
+  </div>
+</section>
+
+<div class="count" id="count"></div>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+let i = 0;
+function go(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  slides[i].querySelectorAll('video').forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
+  document.getElementById('count').textContent = `${i + 1} / ${slides.length}`;
+}
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(i + 1);
+  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(i - 1);
+  if (e.key === 'f') document.documentElement.requestFullscreen?.();
+});
+addEventListener('click', e => go(e.clientX > innerWidth / 3 ? i + 1 : i - 1));
+if (window.QRCode) new QRCode(document.getElementById('qr'), { text: 'https://arnallt.github.io/lumi-demo/?loc=pitch', width: 512, height: 512, colorDark: '#13203a', colorLight: '#ffffff' });
+go(0);
+</script>
+</body>
+</html>
