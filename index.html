@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8ec">
+<title>Lumi</title>
+<style>
+  :root { --ink:#2b2118; --paper:#fff8ec; --sun:#ffc94a; --pink:#ff8fa3; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100dvh; background:var(--paper); color:var(--ink);
+    font:18px/1.4 "Comic Sans MS","Chalkboard SE","Segoe Print",system-ui,sans-serif;
+    display:flex; justify-content:center; }
+  main { width:100%; max-width:420px; padding:24px 16px 40px; text-align:center; }
+  section { display:none; } section.on { display:block; }
+  h1 { font-size:28px; margin:8px 0; } p { margin:8px 0 16px; }
+  .lumi { width:150px; height:150px; margin:8px auto; display:block; }
+  .lumi.bob { animation:bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-8px) rotate(-2deg); } }
+  @media (prefers-reduced-motion:reduce) { .lumi.bob { animation:none; } }
+  input { width:100%; font:inherit; padding:14px; border:3px solid var(--ink); border-radius:14px 18px 12px 16px; background:#fff; }
+  button, a.btn { display:block; width:100%; margin:12px 0; padding:14px; font:inherit; font-weight:bold; color:var(--ink);
+    background:var(--sun); border:3px solid var(--ink); border-radius:16px 12px 18px 14px; box-shadow:3px 4px 0 var(--ink);
+    text-decoration:none; cursor:pointer; min-height:48px; }
+  button.alt, a.alt { background:#fff; } a.pink { background:var(--pink); }
+  button:active, a.btn:active { transform:translate(2px,3px); box-shadow:1px 1px 0 var(--ink); }
+  .row { display:flex; gap:10px; } .row button { flex:1; }
+  .row button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+  .timer { font-size:64px; font-weight:bold; margin:8px 0; font-variant-numeric:tabular-nums; }
+  .note { font-size:14px; border:2px dashed var(--ink); border-radius:12px; padding:8px; margin:12px 0; }
+  .tag { font-size:13px; opacity:.7; }
+</style>
+</head>
+<body>
+<main>
+  <!-- placeholder character: replace with the friend's original Lumi drawing -->
+  <svg class="lumi bob" viewBox="0 0 120 120" role="img" aria-label="Lumi, a little round companion">
+    <path d="M60 12c26 1 46 20 45 48s-20 47-46 46S13 86 14 58 34 11 60 12z" fill="#ffc94a" stroke="#2b2118" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="45" cy="55" r="5" fill="#2b2118"/><circle cx="76" cy="54" r="5" fill="#2b2118"/>
+    <path id="mouth" d="M48 74q12 10 25 0" fill="none" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="36" cy="68" rx="6" ry="4" fill="#ff8fa3"/><ellipse cx="85" cy="67" rx="6" ry="4" fill="#ff8fa3"/>
+  </svg>
+  <div class="tag">placeholder Lumi · real art coming</div>
+
+  <section id="s-hello" class="on">
+    <h1 id="hello">Hey, I'm Lumi.</h1>
+    <p>What's one thing you want to get done right now?</p>
+    <input id="task" maxlength="80" placeholder="e.g. read chapter 3" aria-label="Your one thing">
+    <p>How long?</p>
+    <div class="row" role="group" aria-label="Duration">
+      <button class="alt" data-min="15" aria-pressed="false">15 min</button>
+      <button class="alt" data-min="25" aria-pressed="true">25 min</button>
+      <button class="alt" data-min="45" aria-pressed="false">45 min</button>
+    </div>
+    <button id="go">Let's do it together</button>
+  </section>
+
+  <section id="s-plan">
+    <h1>Here's the plan</h1>
+    <p id="plan"></p>
+    <button class="alt" id="ics">📅 Put it in my calendar</button>
+    <button id="start">Start now</button>
+  </section>
+
+  <section id="s-focus">
+    <h1 id="ftask"></h1>
+    <div class="timer" id="clock" aria-live="off">25:00</div>
+    <p>I'm right here. Put the phone face down. 🌱</p>
+    <div class="note"><b>Web demo:</b> this page can't lock your other apps. The physical Lumi does that.</div>
+    <button class="alt" id="stop">I'm done early</button>
+  </section>
+
+  <section id="s-done">
+    <h1>You did it! 🎉</h1>
+    <p id="impact"></p>
+    <p>Want the real Lumi? It sits on your desk and actually locks the apps that pull you away.</p>
+    <a class="btn pink" id="ks" href="https://get-lumi.com/?utm_source=luma" target="_blank" rel="noopener">Get Lumi before Kickstarter</a>
+    <a class="btn alt" href="https://instagram.com/lumidevice" target="_blank" rel="noopener">Follow @lumidevice</a>
+    <button class="alt" id="again">One more thing</button>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+// campaign attribution: ?loc=library from the NFC/QR URL, remembered first-party
+const loc = new URLSearchParams(location.search).get('loc') || store.get('loc');
+if (loc) { store.set('loc', loc); $('hello').textContent = `Hey, I'm Lumi. Nice spot, ${loc.replace(/[-_]/g, ' ')}!`; }
+
+let mins = 25, timer;
+const show = id => { document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); };
+const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+
+document.querySelectorAll('[data-min]').forEach(b => b.onclick = () => {
+  mins = +b.dataset.min;
+  document.querySelectorAll('[data-min]').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+
+$('go').onclick = () => {
+  const task = $('task').value.trim() || 'one small thing';
+  store.set('task', task);
+  $('plan').textContent = `“${task}” for ${mins} minutes. Just that. I'll keep you company.`;
+  show('s-plan');
+};
+
+$('ics').onclick = () => {
+  const p = d => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const start = new Date(Date.now() + 5 * 60000), end = new Date(start.getTime() + mins * 60000);
+  const task = store.get('task').replace(/[,;\\\n]/g, ' ');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lumi//EN','BEGIN:VEVENT',
+    `UID:${Date.now()}@lumi`, `DTSTAMP:${p(new Date())}`, `DTSTART:${p(start)}`, `DTEND:${p(end)}`,
+    `SUMMARY:Lumi focus: ${task}`, 'DESCRIPTION:Protected time with Lumi', 'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: 'lumi-focus.ics' });
+  a.click();
+};
+
+// timestamp-based so refresh/backgrounding doesn't break the session
+function run() {
+  const s = store.get('session');
+  $('ftask').textContent = s.task; show('s-focus');
+  clearInterval(timer);
+  const tick = () => { const left = s.end - Date.now(); $('clock').textContent = fmt(left); if (left <= 0) finish(); };
+  tick(); timer = setInterval(tick, 500);
+}
+function finish() {
+  const s = store.get('session'); clearInterval(timer);
+  if (!s) return;
+  const done = Math.max(1, Math.round((Math.min(Date.now(), s.end) - s.start) / 60000));
+  const total = (store.get('total') || 0) + done; store.set('total', total); store.set('session', null);
+  $('impact').textContent = `${done} minute${done > 1 ? 's' : ''} protected for “${s.task}”. ${total} minutes with Lumi so far.`;
+  show('s-done');
+}
+$('start').onclick = () => { const now = Date.now(); store.set('session', { task: store.get('task'), start: now, end: now + mins * 60000 }); run(); };
+$('stop').onclick = finish;
+$('again').onclick = () => { $('task').value = ''; show('s-hello'); };
+if (store.get('session')) run();
+</script>
+</body>
+</html>
