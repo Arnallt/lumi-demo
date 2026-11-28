@@ -78,6 +78,26 @@ const LumiArt: React.FC<{ glow: number; size: number }> = ({ glow, size }) => (
   </div>
 );
 
+type ElName = "heart" | "dot" | "diamond" | "lock";
+// hand-drawn element from public/el, centred on (x, y); pops with the shared spring, then floats gently
+const Sticker: React.FC<{
+  name: ElName; x: number; y: number; w: number; at: number; rot?: number; float?: number; ph?: number;
+}> = ({ name, x, y, w, at, rot = 0, float = 5, ph = 0 }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = pop(frame, fps, at);
+  const bob = Math.sin((frame - at) / 15 + ph) * float;
+  return (
+    <Img
+      src={staticFile(`el/${name}.png`)}
+      style={{
+        position: "absolute", left: x, top: y + bob, width: w, height: "auto", filter: "url(#boil)",
+        transform: `translate(-50%,-50%) scale(${Math.max(s, 0)}) rotate(${rot + (1 - s) * 60}deg)`,
+      }}
+    />
+  );
+};
+
 // ---------- Clip 1: scattered tools get connected by Lumi (8 s) ----------
 const TOOLS = [
   { label: "calendar", x: 230, y: 190 },
@@ -126,9 +146,20 @@ export const Connect: React.FC = () => {
           </div>
         );
       })}
+      {TOOLS.map((t, i) => {
+        // quadratic midpoint of each connecting line = a "node" where the line lands
+        const cx = (t.x + CENTER.x) / 2 + (i % 2 ? 40 : -40), cy = (t.y + CENTER.y) / 2 - 30;
+        const mx = 0.25 * t.x + 0.5 * cx + 0.25 * CENTER.x, my = 0.25 * t.y + 0.5 * cy + 0.25 * CENTER.y;
+        return i % 2 ? (
+          <Sticker key={t.label} name="diamond" x={mx} y={my} w={34} at={118 + i * 10} rot={14} float={3} ph={i} />
+        ) : (
+          <Sticker key={t.label} name="dot" x={mx} y={my} w={56} at={118 + i * 10} rot={-8} float={3} ph={i} />
+        );
+      })}
       <div style={{ position: "absolute", left: CENTER.x, top: CENTER.y, transform: `translate(-50%,-50%) scale(${lumiIn})` }}>
         <LumiArt glow={glow} size={210} />
       </div>
+      <Sticker name="heart" x={640} y={190} w={58} at={170} rot={8} />
       <div
         style={{
           position: "absolute", width: "100%", bottom: 40, textAlign: "center", fontSize: 64,
@@ -171,6 +202,8 @@ export const Words: React.FC = () => {
           );
         })}
       </AbsoluteFill>
+      <Sticker name="diamond" x={110} y={215} w={46} at={22} rot={-12} />
+      <Sticker name="heart" x={1180} y={440} w={84} at={62} rot={10} />
     </Paper>
   );
 };
@@ -205,6 +238,147 @@ export const Hello: React.FC = () => {
           </div>
         </div>
       </AbsoluteFill>
+      <Sticker name="heart" x={80} y={150} w={70} at={62} rot={-14} />
+      <Sticker name="heart" x={440} y={105} w={54} at={76} rot={12} ph={2} />
+      <Sticker name="heart" x={450} y={600} w={44} at={90} rot={-8} ph={4} />
+    </Paper>
+  );
+};
+
+// ---------- Clip 4: the real Lumi locks the apps (6 s) ----------
+const HAND = "255px 15px 225px 15px / 15px 225px 15px 255px";
+const APPS = [
+  { label: "feed", x: 260, y: 225 },
+  { label: "videos", x: 460, y: 225 },
+  { label: "games", x: 260, y: 415 },
+  { label: "shorts", x: 460, y: 415 },
+];
+const STAMP_AT = 55; // first lock lands here, then every 20 frames
+
+export const Lock: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const lumiIn = pop(frame, fps, 22);
+  const glow = interpolate(frame, [40, 60], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const pulse = glow * (0.85 + 0.15 * Math.sin(frame / 8));
+  const caption = pop(frame, fps, 132);
+  // a small thunk of the phone each time a lock lands
+  const shake = APPS.reduce((sum, _, i) => {
+    const d = frame - (STAMP_AT + i * 20 + 4);
+    return d < 0 ? sum : sum + Math.sin(d * 1.8) * Math.exp(-d / 4) * 5;
+  }, 0);
+
+  return (
+    <Paper>
+      <div style={{ position: "absolute", inset: 0, transform: `translateX(${shake}px)` }}>
+        <svg width={1280} height={720} style={{ position: "absolute", filter: "url(#boil)" }}>
+          <path
+            d="M178 52 C260 44 440 48 540 52 Q578 58 580 96 C584 200 578 400 580 520 Q576 560 540 562 C440 568 260 564 180 562 Q142 558 140 520 C136 400 142 200 140 96 Q144 56 178 52 Z"
+            fill="#fff" stroke={INK} strokeWidth={6} strokeLinejoin="round"
+          />
+          <path d="M320 84c40-6 80 4 80 0" fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" opacity={0.5} />
+        </svg>
+        {APPS.map((a, i) => {
+          const s = pop(frame, fps, i * 5 + 4);
+          const locked = frame >= STAMP_AT + i * 20;
+          return (
+            <div
+              key={a.label}
+              style={{
+                position: "absolute", left: a.x, top: a.y, width: 176, height: 176,
+                transform: `translate(-50%,-50%) scale(${s}) rotate(${i % 2 ? 2 : -2}deg)`,
+                border: `4px solid ${INK}`, borderRadius: HAND, background: i % 3 ? "#f3e8e2" : "#fff",
+                textAlign: "center", fontSize: 46, paddingTop: 12, filter: "url(#boil)",
+                opacity: locked ? 0.55 : 1,
+              }}
+            >
+              {a.label}
+            </div>
+          );
+        })}
+        {APPS.map((a, i) => {
+          const at = STAMP_AT + i * 20;
+          const s = pop(frame, fps, at);
+          if (frame < at) return null;
+          // stamp: lands from large and slightly tilted, settles with the shared spring
+          return (
+            <Img
+              key={a.label}
+              src={staticFile("el/lock.png")}
+              style={{
+                position: "absolute", left: a.x + 14, top: a.y + 44, width: 112, height: "auto",
+                opacity: Math.min(1, s * 4), filter: "url(#boil)",
+                transform: `translate(-50%,-50%) scale(${2.6 - 1.6 * s}) rotate(${-6 + (1 - s) * 12}deg)`,
+              }}
+            />
+          );
+        })}
+      </div>
+      <div style={{ position: "absolute", left: 930, top: 300, transform: `translate(-50%,-50%) scale(${lumiIn})` }}>
+        <LumiArt glow={pulse} size={300} />
+      </div>
+      <Sticker name="heart" x={1110} y={140} w={64} at={128} rot={12} />
+      <Sticker name="dot" x={760} y={125} w={50} at={138} rot={-8} ph={2} />
+      <div
+        style={{
+          position: "absolute", width: "100%", bottom: 38, textAlign: "center", fontSize: 64,
+          opacity: caption, transform: `translateY(${(1 - caption) * 30}px)`,
+        }}
+      >
+        The real Lumi locks them for real.
+      </div>
+    </Paper>
+  );
+};
+
+// ---------- Clip 5: payoff burst (5 s) ----------
+const BURST: { name: ElName; w: number }[] = [
+  { name: "heart", w: 78 }, { name: "dot", w: 58 }, { name: "diamond", w: 40 }, { name: "heart", w: 56 },
+  { name: "dot", w: 70 }, { name: "diamond", w: 34 }, { name: "heart", w: 66 }, { name: "dot", w: 50 },
+  { name: "diamond", w: 44 }, { name: "heart", w: 48 }, { name: "dot", w: 62 }, { name: "diamond", w: 38 },
+];
+const BC = { x: 640, y: 285 };
+
+export const Done: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const lumiIn = pop(frame, fps, 0);
+  const glow = interpolate(frame, [12, 38], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const text = pop(frame, fps, 62);
+  const hop = Math.sin(Math.max(0, frame - 38) / 12) * 5;
+
+  return (
+    <Paper>
+      {BURST.map((b, k) => {
+        const a = (k / BURST.length) * Math.PI * 2 + (k % 2) * 0.2 + 0.3;
+        const rx = 400 + (k % 3) * 60, ry = 215 + (k % 2) * 25;
+        const s = pop(frame, fps, 40 + (k % 6) * 2);
+        const drift = Math.sin(frame / 18 + k) * 8;
+        const x = BC.x + Math.cos(a) * rx * s;
+        const y = BC.y + Math.sin(a) * ry * s + drift;
+        return (
+          <Img
+            key={k}
+            src={staticFile(`el/${b.name}.png`)}
+            style={{
+              position: "absolute", left: x, top: y, width: b.w, height: "auto", filter: "url(#boil)",
+              opacity: Math.min(1, s * 3),
+              transform: `translate(-50%,-50%) rotate(${(k * 47) % 40 - 20 + (1 - s) * 200}deg)`,
+            }}
+          />
+        );
+      })}
+      <div style={{ position: "absolute", left: BC.x, top: BC.y + hop, transform: `translate(-50%,-50%) scale(${lumiIn})` }}>
+        <LumiArt glow={glow} size={300} />
+      </div>
+      <div
+        style={{
+          position: "absolute", width: "100%", bottom: 42, textAlign: "center", fontSize: 84,
+          opacity: text, transform: `translateY(${(1 - text) * 30}px)`,
+        }}
+      >
+        25 minutes. <span style={{ color: BLUSH }}>Phone down.</span>
+      </div>
     </Paper>
   );
 };

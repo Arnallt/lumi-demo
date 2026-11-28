@@ -32,8 +32,8 @@
     padding:.8em 1em; box-shadow:.15em .2em 0 var(--ink); }
   .card b { display:block; font-size:1.5em; font-weight:normal; }
   .card:nth-child(2) { transform:rotate(1deg); } .card:nth-child(3) { transform:rotate(-1.2deg); }
-  ol.places { columns:2; column-gap:3em; padding-left:1.2em; }
-  ol.places li { margin-bottom:.25em; }
+  ol.places { columns:2; column-gap:3em; }
+  ol.places li { margin-bottom:.3em; break-inside:avoid; }
   .small { font-size:.8em; opacity:.75; margin-top:1em; }
   #qr { background:#fff; padding:.6em; border:3px solid var(--ink); border-radius:.4em; width:max-content; }
   #qr img, #qr canvas { width:min(18vw, 32vh) !important; height:auto !important; }
@@ -43,6 +43,29 @@
   .vision .card { font-size:.8em; }
   .vision ul { padding-left:1.1em; margin-top:.3em; }
   .vision li { font-size:1em; margin-bottom:.2em; }
+  /* hand-drawn stickers: pop in when the slide shows, then float gently */
+  .stk { position:absolute; height:auto; pointer-events:none; --r:0deg; transform:rotate(var(--r));
+    animation:stk-pop .55s cubic-bezier(.3,1.6,.5,1) var(--d,.25s) both, stk-float 5s ease-in-out calc(var(--d,.25s) + .6s) infinite; }
+  @keyframes stk-pop { from { transform:scale(0) rotate(calc(var(--r) + 50deg)); } to { transform:scale(1) rotate(var(--r)); } }
+  @keyframes stk-float { 50% { translate:0 -.22em; } }
+  .stk-inline { height:.9em; width:auto; vertical-align:-.1em; margin-left:.2em; transform:rotate(-6deg); }
+  .mark { top:-.9em; right:-.6em; width:2.4em; }
+  .card { position:relative; }
+  .time { position:relative; width:5.6em; aspect-ratio:1; background:url(../img/el/dot.png) center/contain no-repeat;
+    display:grid; place-items:center; font-size:1.2em; }
+  .times { display:flex; align-items:center; justify-content:center; gap:.6em; }
+  .times svg { width:2.6em; }
+  ol.places { list-style:none; counter-reset:n; }
+  ol.places li { counter-increment:n; display:flex; align-items:center; gap:.5em; }
+  ol.places li::before { content:counter(n); flex:none; width:1.7em; aspect-ratio:1; display:grid; place-items:center;
+    background:url(../img/el/dot.png) center/contain no-repeat; font-size:.9em; }
+  /* hand-drawn wipe between slides */
+  #wipe { position:fixed; top:0; left:0; width:130vw; height:100vh; z-index:9; pointer-events:none; transform:translateX(-135vw); }
+  #wipe svg { width:100%; height:100%; display:block; }
+  #wipe img { position:absolute; right:-3vw; top:38%; width:9vw; transform:rotate(14deg); }
+  #wipe.run { animation:wipe .56s cubic-bezier(.65,0,.35,1); }
+  @keyframes wipe { from { transform:translateX(-135vw); } to { transform:translateX(105vw); } }
+  @media (prefers-reduced-motion:reduce) { .stk { animation:none; } #wipe { display:none; } }
   .count { position:fixed; right:1em; bottom:.6em; color:#aab; font:14px system-ui; }
 </style>
 </head>
@@ -59,10 +82,19 @@
 </section>
 
 <section class="slide">
-  <h2>9:40pm, library.</h2>
-  <p class="sub">You picked up your phone to check the reading list.</p>
-  <p class="sub">It's now 10:25. <span class="pink">The reading list is still unread.</span></p>
-  <p class="small">The plan was in one app. The distraction was in the next one.</p>
+  <div class="cols">
+    <div>
+      <h2>9:40pm, library.</h2>
+      <p class="sub">You picked up your phone to check the reading list.</p>
+      <p class="sub">It's now 10:25. <span class="pink">The reading list is still unread.</span></p>
+      <p class="small">The plan was in one app. The distraction was in the next one.</p>
+    </div>
+    <div class="times">
+      <div class="time">9:40</div>
+      <svg viewBox="0 0 80 40" fill="none" stroke="#d9607a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22c20-8 40 6 70-2M58 6l16 14-14 14"/></svg>
+      <div class="time">10:25</div>
+    </div>
+  </div>
 </section>
 
 <section class="slide">
@@ -80,7 +112,7 @@
 </section>
 
 <section class="slide">
-  <h2>The idea:<span class="u">Lumi lives where students already stop.</span></h2>
+  <h2>The idea: <span class="u">Lumi lives where students already stop.</span></h2>
   <p>Hand-drawn Lumi stickers in 10 campus spots. Tap the NFC tag or scan the QR code.</p>
   <div class="steps">
     <div class="card"><b>1. Tap</b>Lumi says hi, and knows which spot you're in.</div>
@@ -98,6 +130,8 @@
     </div>
     <div id="qr"></div>
   </div>
+  <img class="stk" src="../img/el/diamond.png" alt="" style="right:5%;top:14%;width:1.3em;--r:14deg">
+  <img class="stk" src="../img/el/dot.png" alt="" style="right:7%;bottom:12%;width:2em;--r:-8deg;--d:.4s">
 </section>
 
 <section class="slide">
@@ -113,14 +147,26 @@
 <section class="slide">
   <h2>Where this goes</h2>
   <div class="steps vision">
-    <div class="card"><b>Today: the MVP</b>
+    <div class="card"><img class="stk mark" src="../img/el/dot.png" alt="" style="--r:-8deg"><b>Today: the MVP</b>
       <ul><li>A link for every campus spot</li><li>Lumi greets you by place</li><li>One task → a real calendar event</li><li>Focus session, Lumi's light on</li><li>Hands off to get-lumi.com</li></ul></div>
-    <div class="card"><b>Ideas we explored</b>
+    <div class="card"><img class="stk mark" src="../img/el/diamond.png" alt="" style="--r:12deg;width:1.3em;--d:.4s"><b>Ideas we explored</b>
       <ul><li>Screen-time draw: win chances for time <i>away</i></li><li>Campus-wide focus hour</li><li>Lumi study sessions in real rooms</li><li>Stickers + shareable session cards</li></ul></div>
-    <div class="card"><b>The vision</b>
-      <ul><li>Google Calendar, Tasks, Todoist</li><li>Plans your week around busy periods</li><li>A companion that remembers, with permission</li><li>Physical Lumi locks the apps</li><li>Buy once. No subscription.</li></ul></div>
+    <div class="card"><img class="stk mark" src="../img/el/heart.png" alt="" style="--r:10deg;--d:.55s"><b>The vision</b>
+      <ul><li>Google Calendar, Tasks, Todoist</li><li>Plans your week around busy periods</li><li>A companion that remembers, with permission</li><li>Buy once. No subscription.</li></ul></div>
   </div>
   <p class="small">How we planned it: product brief, campaign portfolio, MVP spec, creative direction and a 4-agent build team (app · connections · pitch · QA).</p>
+</section>
+
+<section class="slide">
+  <div class="cols" style="grid-template-columns:.75fr 1.5fr">
+    <div>
+      <h2>What the real Lumi adds <img class="stk-inline" src="../img/el/lock.png" alt=""></h2>
+      <p class="sub">The web demo <b>can't</b> lock other apps.</p>
+      <p class="sub">The physical Lumi is designed to: <span class="u">light on, feed locked.</span></p>
+      <p class="small">A planned device feature, not in today's demo. Buy once, no subscription.</p>
+    </div>
+    <video src="media/lock.mp4" poster="media/lock.jpg" muted playsinline></video>
+  </div>
 </section>
 
 <section class="slide">
@@ -130,13 +176,15 @@
       <p>No paid ads, no paid creators. Just stickers, and a cute thing students want to tap.</p>
       <p>Every finished session ends at <b>get-lumi.com</b> and <b>@lumidevice</b>, before Kickstarter on 14 Dec.</p>
     </div>
-    <img class="art" src="../img/lumi.png" alt="Lumi">
+    <img class="art" src="../img/lumi.png" alt="Lumi" style="width:78%;margin:auto">
   </div>
+  <img class="stk" src="../img/el/heart.png" alt="" style="right:6%;top:9%;width:2.2em;--r:12deg">
+  <img class="stk" src="../img/el/dot.png" alt="" style="right:9%;bottom:8%;width:1.5em;--r:-8deg;--d:.45s">
 </section>
 
 <section class="slide">
-  <div class="cols">
-    <img class="art" src="../img/lumi.png" alt="Lumi" style="width:70%;margin:auto">
+  <div class="cols" style="grid-template-columns:1.25fr 1fr">
+    <video src="media/done.mp4" poster="media/done.jpg" muted playsinline></video>
     <div>
       <h1>Tap. Plan. <span class="u">Put it down.</span></h1>
       <p class="sub">Follow <b>@lumidevice</b><br>get-lumi.com</p>
@@ -144,24 +192,35 @@
   </div>
 </section>
 
+<div id="wipe"><svg viewBox="0 0 130 100" preserveAspectRatio="none"><path d="M3 0Q.5 20 3 40T2.5 70 3.5 100H126.5Q129 80 126 55T127.5 0Z" fill="#d9607a" stroke="#13203a" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><img src="../img/el/heart.png" alt=""></div>
 <div class="count" id="count"></div>
 <script>
 const slides = [...document.querySelectorAll('.slide')];
-let i = 0;
-function go(n) {
-  i = Math.max(0, Math.min(slides.length - 1, n));
+let i = 0, want = 0, timer;
+const wipe = document.getElementById('wipe');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function show(n) {
+  i = n;
   slides.forEach((s, k) => s.classList.toggle('on', k === i));
   slides[i].querySelectorAll('video').forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
   document.getElementById('count').textContent = `${i + 1} / ${slides.length}`;
 }
+function go(n) {
+  want = Math.max(0, Math.min(slides.length - 1, n));
+  if (want === i) return;
+  clearTimeout(timer);
+  if (calm.matches) return show(want);
+  wipe.classList.remove('run'); void wipe.offsetWidth; wipe.classList.add('run');
+  timer = setTimeout(() => show(want), 280); // swap while the wipe covers the screen
+}
 addEventListener('keydown', e => {
-  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(i + 1);
-  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(i - 1);
+  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(want + 1);
+  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(want - 1);
   if (e.key === 'f') document.documentElement.requestFullscreen?.();
 });
-addEventListener('click', e => go(e.clientX > innerWidth / 3 ? i + 1 : i - 1));
+addEventListener('click', e => go(e.clientX > innerWidth / 3 ? want + 1 : want - 1));
 if (window.QRCode) new QRCode(document.getElementById('qr'), { text: 'https://arnallt.github.io/lumi-demo/?loc=pitch', width: 512, height: 512, colorDark: '#13203a', colorLight: '#ffffff' });
-go(0);
+show(0);
 </script>
 </body>
 </html>
